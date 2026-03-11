@@ -1,0 +1,292 @@
+/* ============================================
+   INVOXI — Responsive Styles
+   Mobile-first adjustments for all app pages
+   ============================================ */
+
+/* ---- Mobile Header Bar (visible < 768px) ---- */
+.mobile-header {
+  display: none;
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 56px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  padding: 0 var(--space-4);
+  align-items: center;
+  justify-content: space-between;
+  z-index: 50;
+  backdrop-filter: blur(12px);
+}
+
+.mobile-header-logo {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.mobile-header-logo-icon {
+  width: 28px;
+  height: 28px;
+  background: var(--gradient-primary);
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.mobile-header-logo-icon svg { color: #fff; }
+
+.mobile-header-logo-text {
+  font-size: 1.1rem;
+  font-weight: 800;
+  background: var(--gradient-primary);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.hamburger-btn {
+  width: 40px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: none;
+  border: none;
+  color: var(--text);
+  cursor: pointer;
+  border-radius: var(--radius-sm);
+  transition: background var(--transition-fast);
+}
+
+.hamburger-btn:hover { background: var(--surface-hover); }
+
+/* ---- Sidebar Overlay (mobile) ---- */
+.sidebar-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.6);
+  backdrop-filter: blur(4px);
+  z-index: 90;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.sidebar-overlay.active {
+  display: block;
+  opacity: 1;
+}
+
+/* ---- Responsive Breakpoint ---- */
+@media (max-width: 768px) {
+  /* Show mobile header */
+  .mobile-header {
+    display: flex;
+  }
+
+  /* Sidebar becomes a slide-in drawer */
+  .sidebar {
+    transform: translateX(-100%);
+    transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    z-index: 100;
+    box-shadow: none;
+  }
+
+  .sidebar.open {
+    transform: translateX(0);
+    box-shadow: 4px 0 24px rgba(0, 0, 0, 0.5);
+  }
+
+  /* Main content adjusts */
+  .main-content {
+    margin-left: 0 !important;
+    padding: 72px var(--space-4) var(--space-6) !important;
+  }
+
+  /* Page header stacks */
+  .page-header {
+    flex-direction: column;
+    align-items: flex-start !important;
+    gap: var(--space-4);
+  }
+
+  .page-header .btn {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .page-title {
+    font-size: var(--text-2xl) !important;
+  }
+
+  /* ---- Stats grid ---- */
+  .stats-grid {
+    grid-template-columns: 1fr 1fr !important;
+    gap: var(--space-3) !important;
+  }
+
+  .stat-card {
+    padding: var(--space-4) !important;
+  }
+
+  .stat-value {
+    font-size: var(--text-2xl) !important;
+  }
+
+  /* ---- Charts ---- */
+  .charts-grid {
+    grid-template-columns: 1fr !important;
+  }
+
+  /* ---- Filters bar ---- */
+  .filters-bar {
+    flex-wrap: wrap;
+    gap: var(--space-2) !important;
+  }
+
+  .search-wrapper {
+    width: 100%;
+    margin-left: 0 !important;
+  }
+
+  .search-input {
+    width: 100% !important;
+  }
+
+  /* ---- Invoice rows ---- */
+  .invoice-row {
+    grid-template-columns: 1fr 1fr !important;
+    gap: var(--space-2) !important;
+    padding: var(--space-3) var(--space-4) !important;
+  }
+
+  .invoice-date {
+    display: none;
+  }
+
+  .invoice-actions {
+    grid-column: span 2;
+    justify-content: flex-start !important;
+  }
+
+  /* ---- Recent rows (dashboard) ---- */
+  .recent-row {
+    grid-template-columns: 1fr 1fr !important;
+    gap: var(--space-2) !important;
+    padding: var(--space-3) var(--space-4) !important;
+  }
+
+  /* ---- Form layouts ---- */
+  .form-row {
+    grid-template-columns: 1fr !important;
+    gap: var(--space-4) !important;
+  }
+
+  /* ---- Invoice form specifics ---- */
+  .line-items-table {
+    display: block;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .line-items-table th,
+  .line-items-table td {
+    min-width: 80px;
+  }
+
+  .line-items-table th:first-child,
+  .line-items-table td:first-child {
+    min-width: 160px;
+  }
+
+  .form-actions {
+    flex-direction: column !important;
+    gap: var(--space-3) !important;
+  }
+
+  .form-actions .btn {
+    width: 100%;
+    justify-content: center;
+  }
+
+  /* ---- Clients grid ---- */
+  .clients-grid {
+    grid-template-columns: 1fr !important;
+  }
+
+  /* ---- Settings form ---- */
+  .settings-section .form-row,
+  .form-grid-2 {
+    grid-template-columns: 1fr !important;
+  }
+
+  /* ---- Invoice detail ---- */
+  .action-bar {
+    flex-wrap: wrap;
+    gap: var(--space-2) !important;
+  }
+
+  .action-bar .btn {
+    flex: 1;
+    min-width: 0;
+    justify-content: center;
+  }
+
+  .invoice-body {
+    padding: 24px 16px !important;
+  }
+
+  .invoice-parties {
+    grid-template-columns: 1fr !important;
+    gap: 20px !important;
+  }
+
+  .invoice-dates {
+    flex-direction: column !important;
+    gap: 10px !important;
+  }
+
+  .items-table {
+    font-size: 11px !important;
+  }
+
+  .items-table th,
+  .items-table td {
+    padding: 8px 10px !important;
+  }
+
+  /* ---- Modals ---- */
+  .modal {
+    margin: var(--space-4);
+    padding: var(--space-6) !important;
+  }
+
+  .modal-overlay {
+    padding: var(--space-4) !important;
+  }
+}
+
+/* ---- Small phones ---- */
+@media (max-width: 400px) {
+  .stats-grid {
+    grid-template-columns: 1fr !important;
+  }
+
+  .hero-buttons {
+    flex-direction: column;
+    width: 100%;
+  }
+
+  .hero-buttons a {
+    width: 100%;
+    text-align: center;
+    justify-content: center;
+  }
+
+  .pricing-grid {
+    grid-template-columns: 1fr !important;
+  }
+}

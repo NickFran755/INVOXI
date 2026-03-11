@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Factures — Invoxi</title>
+  <link rel="stylesheet" href="css/variables.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/responsive.css">
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+
+  <style>
+    .app-layout { display: flex; min-height: 100vh; }
+
+    /* Sidebar */
+    .sidebar { width: 260px; background: var(--surface); border-right: 1px solid var(--border); padding: var(--space-6) 0; display: flex; flex-direction: column; position: fixed; top: 0; left: 0; bottom: 0; z-index: 10; }
+    .sidebar-logo { display: flex; align-items: center; gap: var(--space-3); padding: 0 var(--space-6); margin-bottom: var(--space-8); }
+    .sidebar-logo-icon { width: 36px; height: 36px; background: var(--gradient-primary); border-radius: var(--radius-sm); display: flex; align-items: center; justify-content: center; }
+    .sidebar-logo-icon svg { color: #fff; }
+    .sidebar-logo-text { font-size: var(--text-xl); font-weight: 800; background: var(--gradient-primary); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+    .sidebar-nav { display: flex; flex-direction: column; gap: var(--space-1); padding: 0 var(--space-3); flex: 1; }
+    .nav-link { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-3) var(--space-4); border-radius: var(--radius-md); color: var(--text-muted); font-size: var(--text-sm); font-weight: 500; transition: all var(--transition-fast); }
+    .nav-link:hover { background: var(--surface-hover); color: var(--text); }
+    .nav-link.active { background: rgba(99, 102, 241, 0.1); color: var(--primary-light); }
+    .nav-section-title { font-size: var(--text-xs); font-weight: 600; color: var(--text-dim); text-transform: uppercase; letter-spacing: 0.05em; padding: var(--space-4) var(--space-4) var(--space-2); }
+    .sidebar-footer { padding: var(--space-4) var(--space-3); border-top: 1px solid var(--border); margin-top: auto; }
+    .sidebar-user { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-2) var(--space-3); }
+    .sidebar-user-email { font-size: var(--text-sm); color: var(--text-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 140px; }
+
+    /* Main */
+    .main-content { flex: 1; margin-left: 260px; padding: var(--space-8); animation: fadeIn var(--transition-slow) ease both; }
+    .page-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: var(--space-8); }
+    .page-title { font-size: var(--text-3xl); font-weight: 800; }
+    .page-subtitle { color: var(--text-muted); font-size: var(--text-sm); margin-top: var(--space-1); }
+
+    /* Filters */
+    .filters-bar {
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
+      margin-bottom: var(--space-6);
+      flex-wrap: wrap;
+    }
+
+    .filter-btn {
+      padding: var(--space-2) var(--space-4);
+      border-radius: var(--radius-full);
+      font-size: var(--text-xs);
+      font-weight: 600;
+      background: var(--surface);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+      cursor: pointer;
+      transition: all var(--transition-fast);
+    }
+
+    .filter-btn:hover { border-color: var(--border-light); color: var(--text); }
+    .filter-btn.active { background: rgba(99, 102, 241, 0.1); color: var(--primary-light); border-color: var(--primary); }
+
+    .search-input {
+      margin-left: auto;
+      width: 240px;
+      padding: var(--space-2) var(--space-4);
+      padding-left: var(--space-10);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-full);
+      color: var(--text);
+      font-size: var(--text-sm);
+      transition: all var(--transition-fast);
+    }
+
+    .search-input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.15); }
+
+    .search-wrapper {
+      position: relative;
+      margin-left: auto;
+    }
+
+    .search-wrapper svg {
+      position: absolute;
+      left: var(--space-3);
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-dim);
+      pointer-events: none;
+    }
+
+    /* Invoice rows */
+    .invoice-row {
+      display: grid;
+      grid-template-columns: 140px 1fr 120px 140px 100px 100px;
+      align-items: center;
+      gap: var(--space-4);
+      padding: var(--space-4) var(--space-5);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      margin-bottom: var(--space-3);
+      transition: all var(--transition-fast);
+      cursor: pointer;
+      text-decoration: none;
+      color: inherit;
+    }
+
+    .invoice-row:hover {
+      border-color: var(--border-light);
+      background: var(--surface-hover);
+      transform: translateX(4px);
+    }
+
+    .invoice-number {
+      font-family: var(--font-mono);
+      font-weight: 600;
+      font-size: var(--text-sm);
+      color: var(--primary-light);
+    }
+
+    .invoice-client {
+      font-size: var(--text-sm);
+      font-weight: 500;
+    }
+
+    .invoice-client-company {
+      font-size: var(--text-xs);
+      color: var(--text-muted);
+    }
+
+    .invoice-date {
+      font-size: var(--text-sm);
+      color: var(--text-muted);
+    }
+
+    .invoice-total {
+      font-family: var(--font-mono);
+      font-weight: 700;
+      font-size: var(--text-sm);
+      text-align: right;
+    }
+
+    .invoice-actions {
+      display: flex;
+      gap: var(--space-1);
+      justify-content: flex-end;
+    }
+
+    .invoice-action-btn {
+      width: 32px;
+      height: 32px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: var(--radius-sm);
+      color: var(--text-dim);
+      cursor: pointer;
+      background: none;
+      border: none;
+      transition: all var(--transition-fast);
+    }
+
+    .invoice-action-btn:hover {
+      background: var(--surface-hover);
+      color: var(--text);
+    }
+
+    .invoice-action-btn.delete:hover {
+      background: var(--error-bg);
+      color: var(--error);
+    }
+
+    /* Status dropdown */
+    .status-select {
+      appearance: none;
+      padding: var(--space-1) var(--space-3);
+      padding-right: var(--space-6);
+      font-size: var(--text-xs);
+      font-weight: 600;
+      border-radius: var(--radius-full);
+      border: 1px solid;
+      cursor: pointer;
+      background-repeat: no-repeat;
+      background-position: right 8px center;
+      background-size: 12px;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%238B8B9E' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    }
+
+    .status-select.draft { background-color: var(--surface-hover); color: var(--text-muted); border-color: var(--border); }
+    .status-select.sent { background-color: var(--info-bg); color: var(--info); border-color: rgba(59, 130, 246, 0.2); }
+    .status-select.paid { background-color: var(--success-bg); color: var(--success); border-color: rgba(16, 185, 129, 0.2); }
+    .status-select.overdue { background-color: var(--error-bg); color: var(--error); border-color: rgba(239, 68, 68, 0.2); }
+
+    /* Empty */
+    .invoices-empty {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: var(--space-16) var(--space-8);
+      text-align: center;
+      background: var(--surface);
+      border: 1px dashed var(--border);
+      border-radius: var(--radius-lg);
+    }
+    .invoices-empty svg { color: var(--text-dim); margin-bottom: var(--space-4); }
+    .invoices-empty h3 { font-size: var(--text-lg); margin-bottom: var(--space-2); }
+    .invoices-empty p { font-size: var(--text-sm); color: var(--text-muted); margin-bottom: var(--space-6); max-width: 360px; }
+
+    /* Delete modal */
+    .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.6); backdrop-filter: blur(4px); display: none; align-items: center; justify-content: center; z-index: 100; padding: var(--space-6); }
+    .modal-overlay.active { display: flex; }
+    .modal { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: var(--space-8); width: 100%; max-width: 400px; box-shadow: var(--shadow-lg); animation: fadeInUp 0.3s ease both; }
+    .modal-title { font-size: var(--text-xl); font-weight: 700; margin-bottom: var(--space-4); }
+    .confirm-text { color: var(--text-muted); font-size: var(--text-sm); margin-bottom: var(--space-2); }
+    .confirm-name { color: var(--text); font-weight: 600; }
+    .modal-actions { display: flex; gap: var(--space-3); justify-content: flex-end; margin-top: var(--space-6); padding-top: var(--space-6); border-top: 1px solid var(--border); }
+
+    @media (max-width: 768px) {
+      .main-content { margin-left: 0; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Mobile Header -->
+  <div class="mobile-header">
+    <div class="mobile-header-logo">
+      <div class="mobile-header-logo-icon"><i data-lucide="file-text" width="16" height="16"></i></div>
+      <span class="mobile-header-logo-text">Invoxi</span>
+    </div>
+    <button class="hamburger-btn" id="hamburger-btn" aria-label="Menu">
+      <i data-lucide="menu" width="24" height="24"></i>
+    </button>
+  </div>
+  <div class="sidebar-overlay" id="sidebar-overlay"></div>
+
+  <div class="app-layout">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="sidebar-logo">
+        <div class="sidebar-logo-icon"><i data-lucide="file-text" width="20" height="20"></i></div>
+        <span class="sidebar-logo-text">Invoxi</span>
+      </div>
+      <nav class="sidebar-nav">
+        <span class="nav-section-title">Menu</span>
+        <a href="dashboard.html" class="nav-link"><i data-lucide="layout-dashboard" width="18" height="18"></i> Dashboard</a>
+        <a href="invoices.html" class="nav-link active"><i data-lucide="file-text" width="18" height="18"></i> Factures</a>
+        <a href="clients.html" class="nav-link"><i data-lucide="users" width="18" height="18"></i> Clients</a>
+        <span class="nav-section-title">Paramètres</span>
+        <a href="settings.html" class="nav-link"><i data-lucide="settings" width="18" height="18"></i> Mon profil</a>
+      </nav>
+      <div class="sidebar-footer">
+        <div class="sidebar-user">
+          <div class="avatar avatar-sm" id="user-avatar">?</div>
+          <span class="sidebar-user-email" id="user-email">Chargement...</span>
+        </div>
+        <button class="nav-link" id="btn-logout" style="width:100%; margin-top: var(--space-2); color: var(--error);">
+          <i data-lucide="log-out" width="18" height="18"></i> Déconnexion
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main -->
+    <main class="main-content">
+      <div class="page-header">
+        <div>
+          <h1 class="page-title">Factures</h1>
+          <p class="page-subtitle">Gérez et suivez toutes vos factures.</p>
+        </div>
+        <a href="invoice-new.html" class="btn btn-primary">
+          <i data-lucide="plus" width="18" height="18"></i>
+          Nouvelle facture
+        </a>
+      </div>
+
+      <!-- Filters -->
+      <div class="filters-bar">
+        <button class="filter-btn active" data-filter="all">Toutes</button>
+        <button class="filter-btn" data-filter="draft">Brouillons</button>
+        <button class="filter-btn" data-filter="sent">Envoyées</button>
+        <button class="filter-btn" data-filter="paid">Payées</button>
+        <button class="filter-btn" data-filter="overdue">En retard</button>
+        <div class="search-wrapper">
+          <i data-lucide="search" width="16" height="16"></i>
+          <input type="text" class="search-input" id="search-input" placeholder="Rechercher...">
+        </div>
+      </div>
+
+      <div id="invoices-container"></div>
+    </main>
+  </div>
+
+  <!-- Delete Modal -->
+  <div class="modal-overlay" id="delete-modal">
+    <div class="modal">
+      <h2 class="modal-title">Supprimer cette facture ?</h2>
+      <p class="confirm-text">La facture <span class="confirm-name" id="delete-invoice-number"></span> sera définitivement supprimée.</p>
+      <div class="modal-actions">
+        <button class="btn btn-secondary" id="btn-cancel-delete">Annuler</button>
+        <button class="btn btn-danger" id="btn-confirm-delete">
+          <i data-lucide="trash-2" width="16" height="16"></i> Supprimer
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scripts -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+  <script src="js/supabase.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/invoices.js"></script>
+
+  <script>
+    lucide.createIcons();
+
+    let allInvoices = [];
+    let currentFilter = 'all';
+    let deleteTargetId = null;
+
+    // ---- Auth ----
+    (async () => {
+      const session = await Auth.requireAuth();
+      if (!session) return;
+      const email = session.user.email;
+      document.getElementById('user-email').textContent = email;
+      document.getElementById('user-avatar').textContent = email.charAt(0).toUpperCase();
+      await loadInvoices();
+    })();
+
+    document.getElementById('btn-logout').addEventListener('click', () => Auth.signOut());
+
+    // ---- Load ----
+    async function loadInvoices() {
+      const container = document.getElementById('invoices-container');
+      try {
+        allInvoices = await Invoices.getAll();
+        renderInvoices();
+      } catch (err) {
+        container.innerHTML = `<div class="alert alert-error">${err.message}</div>`;
+      }
+    }
+
+    function renderInvoices() {
+      const container = document.getElementById('invoices-container');
+      const query = document.getElementById('search-input').value.toLowerCase();
+
+      let filtered = allInvoices;
+      if (currentFilter !== 'all') {
+        filtered = filtered.filter(i => i.status === currentFilter);
+      }
+      if (query) {
+        filtered = filtered.filter(i =>
+          i.invoice_number.toLowerCase().includes(query) ||
+          (i.clients?.name || '').toLowerCase().includes(query) ||
+          (i.clients?.company_name || '').toLowerCase().includes(query)
+        );
+      }
+
+      if (!filtered.length) {
+        const msg = allInvoices.length === 0
+          ? `<div class="invoices-empty fade-in-up">
+              <i data-lucide="file-text" width="48" height="48"></i>
+              <h3>Aucune facture</h3>
+              <p>Créez votre première facture pour commencer.</p>
+              <a href="invoice-new.html" class="btn btn-primary"><i data-lucide="plus" width="18" height="18"></i> Nouvelle facture</a>
+            </div>`
+          : `<div class="invoices-empty fade-in-up">
+              <i data-lucide="search" width="48" height="48"></i>
+              <h3>Aucun résultat</h3>
+              <p>Aucune facture ne correspond à votre recherche.</p>
+            </div>`;
+        container.innerHTML = msg;
+        lucide.createIcons();
+        return;
+      }
+
+      container.innerHTML = filtered.map(inv => invoiceRow(inv)).join('');
+      lucide.createIcons();
+
+      // Attach status change listeners
+      container.querySelectorAll('.status-select').forEach(select => {
+        select.addEventListener('change', async (e) => {
+          const id = e.target.dataset.id;
+          const newStatus = e.target.value;
+          e.target.className = `status-select ${newStatus}`;
+          try {
+            await Invoices.updateStatus(id, newStatus);
+            const inv = allInvoices.find(i => i.id === id);
+            if (inv) inv.status = newStatus;
+          } catch (err) {
+            alert('Erreur: ' + err.message);
+            await loadInvoices();
+          }
+        });
+      });
+    }
+
+    function invoiceRow(inv) {
+      const clientName = inv.clients?.name || 'Client inconnu';
+      const clientCompany = inv.clients?.company_name || '';
+      const date = inv.issue_date ? new Date(inv.issue_date).toLocaleDateString('fr-FR') : '—';
+      const total = (inv.total || 0).toLocaleString('fr-FR', { minimumFractionDigits: 2 }) + ' €';
+
+      const statusLabels = { draft: 'Brouillon', sent: 'Envoyée', paid: 'Payée', overdue: 'En retard' };
+
+      return `
+        <div class="invoice-row fade-in-up">
+          <span class="invoice-number">${esc(inv.invoice_number)}</span>
+          <div>
+            <div class="invoice-client">${esc(clientName)}</div>
+            ${clientCompany ? `<div class="invoice-client-company">${esc(clientCompany)}</div>` : ''}
+          </div>
+          <span class="invoice-date">${date}</span>
+          <select class="status-select ${inv.status}" data-id="${inv.id}" onclick="event.stopPropagation()">
+            <option value="draft" ${inv.status === 'draft' ? 'selected' : ''}>Brouillon</option>
+            <option value="sent" ${inv.status === 'sent' ? 'selected' : ''}>Envoyée</option>
+            <option value="paid" ${inv.status === 'paid' ? 'selected' : ''}>Payée</option>
+            <option value="overdue" ${inv.status === 'overdue' ? 'selected' : ''}>En retard</option>
+          </select>
+          <span class="invoice-total">${total}</span>
+          <div class="invoice-actions">
+            <a href="invoice-detail.html?id=${inv.id}" class="invoice-action-btn" title="Voir" onclick="event.stopPropagation()">
+              <i data-lucide="eye" width="16" height="16"></i>
+            </a>
+            <button class="invoice-action-btn delete" onclick="event.stopPropagation(); openDeleteModal('${inv.id}', '${esc(inv.invoice_number)}')" title="Supprimer">
+              <i data-lucide="trash-2" width="16" height="16"></i>
+            </button>
+          </div>
+        </div>`;
+    }
+
+    function esc(str) {
+      if (!str) return '';
+      const d = document.createElement('div');
+      d.textContent = str;
+      return d.innerHTML;
+    }
+
+    // ---- Filters ----
+    document.querySelectorAll('.filter-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        currentFilter = btn.dataset.filter;
+        renderInvoices();
+      });
+    });
+
+    // ---- Search ----
+    document.getElementById('search-input').addEventListener('input', renderInvoices);
+
+    // ---- Delete ----
+    function openDeleteModal(id, number) {
+      deleteTargetId = id;
+      document.getElementById('delete-invoice-number').textContent = number;
+      document.getElementById('delete-modal').classList.add('active');
+    }
+
+    document.getElementById('btn-cancel-delete').addEventListener('click', closeDeleteModal);
+    document.getElementById('delete-modal').addEventListener('click', (e) => {
+      if (e.target === e.currentTarget) closeDeleteModal();
+    });
+
+    function closeDeleteModal() {
+      document.getElementById('delete-modal').classList.remove('active');
+      deleteTargetId = null;
+    }
+
+    document.getElementById('btn-confirm-delete').addEventListener('click', async () => {
+      if (!deleteTargetId) return;
+      const btn = document.getElementById('btn-confirm-delete');
+      setButtonLoading(btn, true);
+      try {
+        await Invoices.delete(deleteTargetId);
+        closeDeleteModal();
+        await loadInvoices();
+      } catch (err) {
+        alert('Erreur: ' + err.message);
+      } finally {
+        setButtonLoading(btn, false);
+      }
+    });
+  </script>
+  <script src="js/mobile-nav.js"></script>
+</body>
+</html>

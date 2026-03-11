@@ -1,0 +1,1167 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Invoxi — Facturez en 2 minutes. Soyez payé plus vite.</title>
+  <meta name="description" content="Invoxi est l'outil de facturation ultra-simple pour freelances et indépendants. Créez, envoyez et suivez vos factures en quelques clics.">
+  <link rel="stylesheet" href="css/variables.css">
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: var(--font-main);
+      background: var(--bg);
+      color: var(--text);
+      overflow-x: hidden;
+      line-height: 1.6;
+    }
+
+    a { text-decoration: none; color: inherit; }
+
+    /* ============================
+       NAVBAR
+       ============================ */
+    .navbar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 100;
+      padding: 16px 40px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: rgba(15, 15, 19, 0.8);
+      backdrop-filter: blur(20px);
+      border-bottom: 1px solid rgba(46, 46, 62, 0.4);
+    }
+
+    .navbar-logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .navbar-logo-icon {
+      width: 32px;
+      height: 32px;
+      background: var(--gradient-primary);
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .navbar-logo-icon svg { color: #fff; }
+
+    .navbar-logo-text {
+      font-size: 1.25rem;
+      font-weight: 800;
+      background: var(--gradient-primary);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .navbar-links {
+      display: flex;
+      align-items: center;
+      gap: 32px;
+    }
+
+    .navbar-links a {
+      font-size: 0.875rem;
+      font-weight: 500;
+      color: var(--text-muted);
+      transition: color 0.2s;
+    }
+
+    .navbar-links a:hover { color: var(--text); }
+
+    .navbar-cta {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 22px;
+      background: var(--gradient-primary);
+      color: #fff;
+      font-weight: 600;
+      font-size: 0.875rem;
+      border-radius: 50px;
+      border: none;
+      cursor: pointer;
+      transition: all 0.3s;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .navbar-cta:hover {
+      transform: translateY(-1px);
+      box-shadow: var(--glow-primary);
+    }
+
+    /* ============================
+       HERO
+       ============================ */
+    .hero {
+      position: relative;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 140px 24px 80px;
+      overflow: hidden;
+    }
+
+    /* Particle canvas */
+    #particles-canvas {
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    /* Animated gradient bg */
+    .hero::before {
+      content: '';
+      position: absolute;
+      top: -50%;
+      left: -50%;
+      width: 200%;
+      height: 200%;
+      background: radial-gradient(ellipse at 30% 20%, rgba(99, 102, 241, 0.12) 0%, transparent 50%),
+                  radial-gradient(ellipse at 70% 60%, rgba(6, 182, 212, 0.08) 0%, transparent 50%),
+                  radial-gradient(ellipse at 50% 80%, rgba(99, 102, 241, 0.06) 0%, transparent 40%);
+      animation: heroGradient 15s ease-in-out infinite alternate;
+      z-index: 0;
+    }
+
+    @keyframes heroGradient {
+      0% { transform: translate(0%, 0%) rotate(0deg); }
+      50% { transform: translate(-5%, 3%) rotate(2deg); }
+      100% { transform: translate(3%, -2%) rotate(-1deg); }
+    }
+
+    .hero-content {
+      position: relative;
+      z-index: 2;
+      max-width: 760px;
+    }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 16px;
+      background: rgba(99, 102, 241, 0.1);
+      border: 1px solid rgba(99, 102, 241, 0.2);
+      border-radius: 50px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--primary-light);
+      margin-bottom: 24px;
+    }
+
+    .hero h1 {
+      font-size: clamp(2.5rem, 6vw, 4rem);
+      font-weight: 800;
+      line-height: 1.1;
+      margin-bottom: 20px;
+      letter-spacing: -0.02em;
+    }
+
+    .hero h1 .gradient-text {
+      background: var(--gradient-primary);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .hero-subtitle {
+      font-size: clamp(1rem, 2vw, 1.2rem);
+      color: var(--text-muted);
+      max-width: 560px;
+      margin: 0 auto 40px;
+      line-height: 1.7;
+    }
+
+    .hero-buttons {
+      display: flex;
+      gap: 16px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .btn-hero-primary {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 14px 32px;
+      background: var(--gradient-primary);
+      color: #fff;
+      font-weight: 700;
+      font-size: 1rem;
+      border-radius: 50px;
+      border: none;
+      cursor: pointer;
+      transition: all 0.3s;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .btn-hero-primary::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.15), transparent);
+      transition: left 0.5s;
+    }
+
+    .btn-hero-primary:hover::after { left: 100%; }
+
+    .btn-hero-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 30px rgba(99, 102, 241, 0.4);
+    }
+
+    .btn-hero-secondary {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 14px 32px;
+      background: transparent;
+      color: var(--text);
+      font-weight: 600;
+      font-size: 1rem;
+      border-radius: 50px;
+      border: 1px solid var(--border);
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+
+    .btn-hero-secondary:hover {
+      border-color: var(--primary);
+      background: rgba(99, 102, 241, 0.06);
+    }
+
+    /* Hero mockup */
+    .hero-mockup {
+      position: relative;
+      z-index: 2;
+      margin-top: 60px;
+      perspective: 1000px;
+    }
+
+    .mockup-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 28px 32px;
+      width: 380px;
+      max-width: 90vw;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5), var(--glow-primary);
+      animation: mockupFloat 4s ease-in-out infinite;
+    }
+
+    @keyframes mockupFloat {
+      0%, 100% { transform: translateY(0) rotateX(2deg); }
+      50% { transform: translateY(-10px) rotateX(-1deg); }
+    }
+
+    .mockup-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+    }
+
+    .mockup-label {
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--primary-light);
+    }
+
+    .mockup-number {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: var(--text-dim);
+    }
+
+    .mockup-amount {
+      font-family: var(--font-mono);
+      font-size: 2rem;
+      font-weight: 800;
+      margin-bottom: 8px;
+    }
+
+    .mockup-client {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      margin-bottom: 16px;
+    }
+
+    .mockup-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 12px;
+      background: var(--success-bg);
+      color: var(--success);
+      font-size: 0.75rem;
+      font-weight: 600;
+      border-radius: 50px;
+    }
+
+    .mockup-status::before {
+      content: '';
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+
+    .mockup-bar {
+      height: 4px;
+      background: var(--gradient-primary);
+      border-radius: 4px;
+      margin-top: 20px;
+    }
+
+    /* ============================
+       SECTIONS (shared)
+       ============================ */
+    .section {
+      padding: 100px 24px;
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+
+    .section-label {
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--primary-light);
+      text-align: center;
+      margin-bottom: 12px;
+    }
+
+    .section-heading {
+      font-size: clamp(1.8rem, 4vw, 2.5rem);
+      font-weight: 800;
+      text-align: center;
+      margin-bottom: 16px;
+      letter-spacing: -0.01em;
+    }
+
+    .section-desc {
+      font-size: 1rem;
+      color: var(--text-muted);
+      text-align: center;
+      max-width: 560px;
+      margin: 0 auto 56px;
+    }
+
+    /* Scroll reveal */
+    .reveal {
+      opacity: 0;
+      transform: translateY(40px);
+      transition: opacity 0.7s cubic-bezier(0.16, 1, 0.3, 1), transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* ============================
+       FEATURES
+       ============================ */
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 24px;
+    }
+
+    .feature-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 36px 32px;
+      transition: all 0.3s ease;
+    }
+
+    .feature-card:hover {
+      border-color: var(--border-light);
+      transform: translateY(-4px);
+      box-shadow: var(--shadow-lg), var(--glow-primary);
+    }
+
+    .feature-icon {
+      width: 52px;
+      height: 52px;
+      background: rgba(99, 102, 241, 0.1);
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--primary-light);
+      margin-bottom: 20px;
+    }
+
+    .feature-title {
+      font-size: 1.15rem;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+
+    .feature-desc {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      line-height: 1.7;
+    }
+
+    /* ============================
+       PRICING
+       ============================ */
+    .pricing-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 24px;
+      align-items: start;
+    }
+
+    .pricing-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 36px 32px;
+      text-align: center;
+      transition: all 0.4s ease;
+      position: relative;
+    }
+
+    .pricing-card:hover {
+      transform: translateY(-4px) perspective(800px) rotateY(1deg) rotateX(1deg);
+      box-shadow: var(--shadow-lg);
+    }
+
+    .pricing-card.popular {
+      border-color: var(--primary);
+      box-shadow: 0 0 30px rgba(99, 102, 241, 0.15);
+      transform: scale(1.04);
+    }
+
+    .pricing-card.popular:hover {
+      transform: scale(1.04) translateY(-4px) perspective(800px) rotateY(1deg) rotateX(1deg);
+      box-shadow: 0 0 40px rgba(99, 102, 241, 0.25), var(--shadow-lg);
+    }
+
+    .pricing-badge {
+      position: absolute;
+      top: -12px;
+      left: 50%;
+      transform: translateX(-50%);
+      padding: 4px 16px;
+      background: var(--gradient-primary);
+      color: #fff;
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      border-radius: 50px;
+    }
+
+    .pricing-name {
+      font-size: 1.1rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .pricing-price {
+      font-size: 2.8rem;
+      font-weight: 800;
+      font-family: var(--font-mono);
+      margin-bottom: 4px;
+    }
+
+    .pricing-price span {
+      font-size: 1rem;
+      font-weight: 500;
+      color: var(--text-muted);
+    }
+
+    .pricing-desc {
+      font-size: 0.85rem;
+      color: var(--text-dim);
+      margin-bottom: 28px;
+    }
+
+    .pricing-features {
+      list-style: none;
+      text-align: left;
+      margin-bottom: 32px;
+    }
+
+    .pricing-features li {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.875rem;
+      color: var(--text-muted);
+      padding: 8px 0;
+      border-bottom: 1px solid rgba(46, 46, 62, 0.4);
+    }
+
+    .pricing-features li svg { color: var(--success); flex-shrink: 0; }
+
+    .pricing-btn {
+      display: block;
+      width: 100%;
+      padding: 12px;
+      border-radius: 50px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      border: none;
+      cursor: pointer;
+      transition: all 0.3s;
+      text-align: center;
+    }
+
+    .pricing-btn.primary {
+      background: var(--gradient-primary);
+      color: #fff;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .pricing-btn.primary::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.15), transparent);
+      transition: left 0.5s;
+    }
+
+    .pricing-btn.primary:hover::after { left: 100%; }
+    .pricing-btn.primary:hover { box-shadow: 0 6px 24px rgba(99, 102, 241, 0.4); }
+
+    .pricing-btn.secondary {
+      background: var(--surface-hover);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .pricing-btn.secondary:hover {
+      border-color: var(--primary);
+      background: rgba(99, 102, 241, 0.06);
+    }
+
+    /* ============================
+       TESTIMONIALS
+       ============================ */
+    .testimonials-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 24px;
+    }
+
+    .testimonial-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 32px;
+      transition: all 0.3s ease;
+    }
+
+    .testimonial-card:hover {
+      border-color: var(--border-light);
+      transform: translateY(-3px);
+      box-shadow: var(--shadow-md);
+    }
+
+    .testimonial-stars {
+      display: flex;
+      gap: 2px;
+      margin-bottom: 16px;
+      color: #F59E0B;
+    }
+
+    .testimonial-text {
+      font-size: 0.95rem;
+      color: var(--text-muted);
+      line-height: 1.7;
+      margin-bottom: 20px;
+      font-style: italic;
+    }
+
+    .testimonial-author {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .testimonial-avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 0.85rem;
+      color: #fff;
+    }
+
+    .testimonial-name {
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+
+    .testimonial-role {
+      font-size: 0.8rem;
+      color: var(--text-dim);
+    }
+
+    /* ============================
+       FOOTER
+       ============================ */
+    .footer {
+      border-top: 1px solid var(--border);
+      padding: 48px 24px;
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+
+    .footer-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 24px;
+    }
+
+    .footer-logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .footer-logo-icon {
+      width: 28px;
+      height: 28px;
+      background: var(--gradient-primary);
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .footer-logo-icon svg { color: #fff; }
+
+    .footer-logo-text {
+      font-weight: 700;
+      background: var(--gradient-primary);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .footer-links {
+      display: flex;
+      gap: 28px;
+    }
+
+    .footer-links a {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      transition: color 0.2s;
+    }
+
+    .footer-links a:hover { color: var(--text); }
+
+    .footer-copy {
+      font-size: 0.8rem;
+      color: var(--text-dim);
+    }
+
+    /* ============================
+       RESPONSIVE
+       ============================ */
+    /* Mobile nav menu */
+    .mobile-nav-toggle {
+      display: none;
+      background: none;
+      border: none;
+      color: var(--text);
+      cursor: pointer;
+      padding: 8px;
+    }
+
+    .mobile-nav-menu {
+      display: none;
+      position: fixed;
+      top: 65px;
+      left: 0;
+      right: 0;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 16px 24px;
+      flex-direction: column;
+      gap: 4px;
+      z-index: 99;
+      animation: fadeIn 0.2s ease;
+    }
+
+    .mobile-nav-menu.active { display: flex; }
+
+    .mobile-nav-menu a {
+      display: block;
+      padding: 12px 16px;
+      font-size: 0.95rem;
+      font-weight: 500;
+      color: var(--text-muted);
+      border-radius: 8px;
+      transition: all 0.2s;
+    }
+
+    .mobile-nav-menu a:hover { background: var(--surface-hover); color: var(--text); }
+
+    .mobile-nav-menu .navbar-cta {
+      margin-top: 8px;
+      text-align: center;
+      justify-content: center;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(-8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @media (max-width: 768px) {
+      .navbar-links { display: none; }
+      .mobile-nav-toggle { display: block; }
+      .navbar { padding: 14px 20px; }
+      .hero { padding: 110px 20px 60px; min-height: auto; }
+      .hero h1 { font-size: 2rem; }
+      .hero-subtitle { font-size: 0.95rem; }
+      .hero-buttons { flex-direction: column; align-items: center; width: 100%; }
+      .hero-buttons a { width: 100%; text-align: center; justify-content: center; }
+      .section { padding: 60px 20px; }
+      .features-grid { grid-template-columns: 1fr; }
+      .pricing-grid { grid-template-columns: 1fr; max-width: 400px; margin: 0 auto; }
+      .pricing-card.popular { transform: scale(1); }
+      .pricing-card.popular:hover { transform: translateY(-4px); }
+      .testimonials-grid { grid-template-columns: 1fr; }
+      .footer-inner { flex-direction: column; text-align: center; }
+      .footer-links { justify-content: center; flex-wrap: wrap; }
+      .mockup-card { width: 100%; }
+      .section-heading { font-size: 1.6rem; }
+    }
+
+    @media (max-width: 400px) {
+      .hero h1 { font-size: 1.7rem; }
+      .navbar { padding: 12px 16px; }
+      .section { padding: 48px 16px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ======== NAVBAR ======== -->
+  <nav class="navbar">
+    <div class="navbar-logo">
+      <div class="navbar-logo-icon"><i data-lucide="file-text" width="18" height="18"></i></div>
+      <span class="navbar-logo-text">Invoxi</span>
+    </div>
+    <div class="navbar-links">
+      <a href="#features">Fonctionnalités</a>
+      <a href="#pricing">Tarifs</a>
+      <a href="#testimonials">Avis</a>
+      <a href="login.html">Connexion</a>
+      <a href="register.html" class="navbar-cta">Commencer gratuitement</a>
+    </div>
+    <button class="mobile-nav-toggle" id="mobile-nav-toggle" aria-label="Menu">
+      <i data-lucide="menu" width="24" height="24"></i>
+    </button>
+  </nav>
+
+  <!-- Mobile Nav Menu -->
+  <div class="mobile-nav-menu" id="mobile-nav-menu">
+    <a href="#features">Fonctionnalités</a>
+    <a href="#pricing">Tarifs</a>
+    <a href="#testimonials">Avis</a>
+    <a href="login.html">Connexion</a>
+    <a href="register.html" class="navbar-cta">Commencer gratuitement</a>
+  </div>
+
+  <!-- ======== HERO ======== -->
+  <section class="hero" id="hero">
+    <canvas id="particles-canvas"></canvas>
+    <div class="hero-content reveal">
+      <div class="hero-badge">
+        <i data-lucide="zap" width="14" height="14"></i>
+        Nouveau — Export PDF en un clic
+      </div>
+      <h1>
+        Facturez en 2 minutes.<br>
+        <span class="gradient-text">Soyez payé plus vite.</span>
+      </h1>
+      <p class="hero-subtitle">
+        Invoxi est l'outil de facturation ultra-simple pour freelances et indépendants. Créez, envoyez et suivez vos factures en quelques clics.
+      </p>
+      <div class="hero-buttons">
+        <a href="register.html" class="btn-hero-primary">
+          Commencer gratuitement <i data-lucide="arrow-right" width="18" height="18"></i>
+        </a>
+        <a href="#features" class="btn-hero-secondary">
+          <i data-lucide="arrow-down" width="18" height="18"></i> Découvrir les fonctionnalités
+        </a>
+      </div>
+    </div>
+    <div class="hero-mockup reveal">
+      <div class="mockup-card">
+        <div class="mockup-header">
+          <span class="mockup-label">Facture</span>
+          <span class="mockup-number">INV-2026-042</span>
+        </div>
+        <div class="mockup-amount">2 450,00 €</div>
+        <div class="mockup-client">Studio Créatif — Marie Laurent</div>
+        <div class="mockup-status">Payée</div>
+        <div class="mockup-bar"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======== FEATURES ======== -->
+  <section class="section" id="features">
+    <div class="section-label reveal">Fonctionnalités</div>
+    <h2 class="section-heading reveal">Tout ce qu'il vous faut pour facturer</h2>
+    <p class="section-desc reveal">Des outils simples et puissants pour gérer votre facturation au quotidien.</p>
+    <div class="features-grid">
+      <div class="feature-card reveal">
+        <div class="feature-icon"><i data-lucide="file-text" width="24" height="24"></i></div>
+        <h3 class="feature-title">Factures pro en 2 minutes</h3>
+        <p class="feature-desc">Créez des factures professionnelles en quelques clics avec calcul automatique de la TVA, numérotation séquentielle et gestion des clients.</p>
+      </div>
+      <div class="feature-card reveal">
+        <div class="feature-icon"><i data-lucide="download" width="24" height="24"></i></div>
+        <h3 class="feature-title">Export PDF instantané</h3>
+        <p class="feature-desc">Générez des PDF élégants en un clic, prêts à envoyer. Votre identité, logo et coordonnées bancaires sont intégrés automatiquement.</p>
+      </div>
+      <div class="feature-card reveal">
+        <div class="feature-icon"><i data-lucide="bar-chart-3" width="24" height="24"></i></div>
+        <h3 class="feature-title">Tableau de bord intelligent</h3>
+        <p class="feature-desc">Suivez votre chiffre d'affaires, vos factures en attente et vos impayés en temps réel avec des graphiques clairs et des statistiques détaillées.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======== PRICING ======== -->
+  <section class="section" id="pricing">
+    <div class="section-label reveal">Tarifs</div>
+    <h2 class="section-heading reveal">Un plan pour chaque freelance</h2>
+    <p class="section-desc reveal">Commencez gratuitement, évoluez quand vous êtes prêt.</p>
+    <div class="pricing-grid">
+      <!-- Free -->
+      <div class="pricing-card reveal">
+        <div class="pricing-name">Free</div>
+        <div class="pricing-price">0€ <span>/mois</span></div>
+        <div class="pricing-desc">Pour démarrer en douceur</div>
+        <ul class="pricing-features">
+          <li><i data-lucide="check" width="16" height="16"></i> 5 factures / mois</li>
+          <li><i data-lucide="check" width="16" height="16"></i> Export PDF</li>
+          <li><i data-lucide="check" width="16" height="16"></i> Gestion clients</li>
+          <li><i data-lucide="check" width="16" height="16"></i> Dashboard basique</li>
+        </ul>
+        <a href="register.html" class="pricing-btn secondary">Commencer gratuitement</a>
+      </div>
+
+      <!-- Solo (Popular) -->
+      <div class="pricing-card popular reveal">
+        <div class="pricing-badge">Populaire</div>
+        <div class="pricing-name">Solo</div>
+        <div class="pricing-price">9€ <span>/mois</span></div>
+        <div class="pricing-desc">Pour les indépendants actifs</div>
+        <ul class="pricing-features">
+          <li><i data-lucide="check" width="16" height="16"></i> Factures illimitées</li>
+          <li><i data-lucide="check" width="16" height="16"></i> Export PDF illimité</li>
+          <li><i data-lucide="check" width="16" height="16"></i> Envoi par email</li>
+          <li><i data-lucide="check" width="16" height="16"></i> Dashboard complet</li>
+          <li><i data-lucide="check" width="16" height="16"></i> Support prioritaire</li>
+        </ul>
+        <a href="register.html" class="pricing-btn primary">Essai gratuit 14 jours</a>
+      </div>
+
+      <!-- Pro -->
+      <div class="pricing-card reveal">
+        <div class="pricing-name">Pro</div>
+        <div class="pricing-price">19€ <span>/mois</span></div>
+        <div class="pricing-desc">Pour scaler votre activité</div>
+        <ul class="pricing-features">
+          <li><i data-lucide="check" width="16" height="16"></i> Tout dans Solo</li>
+          <li><i data-lucide="check" width="16" height="16"></i> Paiement Stripe</li>
+          <li><i data-lucide="check" width="16" height="16"></i> Relances automatiques</li>
+          <li><i data-lucide="check" width="16" height="16"></i> Multi-devises</li>
+          <li><i data-lucide="check" width="16" height="16"></i> API & webhooks</li>
+        </ul>
+        <a href="register.html" class="pricing-btn secondary">Essai gratuit 14 jours</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======== TESTIMONIALS ======== -->
+  <section class="section" id="testimonials">
+    <div class="section-label reveal">Témoignages</div>
+    <h2 class="section-heading reveal">Ils adorent Invoxi</h2>
+    <p class="section-desc reveal">Découvrez ce que les freelances pensent de notre outil.</p>
+    <div class="testimonials-grid">
+      <div class="testimonial-card reveal">
+        <div class="testimonial-stars">
+          <i data-lucide="star" width="16" height="16" fill="currentColor"></i>
+          <i data-lucide="star" width="16" height="16" fill="currentColor"></i>
+          <i data-lucide="star" width="16" height="16" fill="currentColor"></i>
+          <i data-lucide="star" width="16" height="16" fill="currentColor"></i>
+          <i data-lucide="star" width="16" height="16" fill="currentColor"></i>
+        </div>
+        <p class="testimonial-text">"Avant Invoxi, je passais des heures sur Excel. Maintenant je facture en 2 minutes chrono et mes clients me paient plus vite. Indispensable !"</p>
+        <div class="testimonial-author">
+          <div class="testimonial-avatar" style="background: linear-gradient(135deg, #6366F1, #818CF8);">SL</div>
+          <div>
+            <div class="testimonial-name">Sophie Laurent</div>
+            <div class="testimonial-role">Graphiste freelance</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="testimonial-card reveal">
+        <div class="testimonial-stars">
+          <i data-lucide="star" width="16" height="16" fill="currentColor"></i>
+          <i data-lucide="star" width="16" height="16" fill="currentColor"></i>
+          <i data-lucide="star" width="16" height="16" fill="currentColor"></i>
+          <i data-lucide="star" width="16" height="16" fill="currentColor"></i>
+          <i data-lucide="star" width="16" height="16" fill="currentColor"></i>
+        </div>
+        <p class="testimonial-text">"Le dashboard est génial pour suivre mon CA en temps réel. L'export PDF est impeccable et professionnel. Je recommande à tous les devs freelances."</p>
+        <div class="testimonial-author">
+          <div class="testimonial-avatar" style="background: linear-gradient(135deg, #06B6D4, #22D3EE);">TM</div>
+          <div>
+            <div class="testimonial-name">Thomas Mercier</div>
+            <div class="testimonial-role">Développeur web indépendant</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="testimonial-card reveal">
+        <div class="testimonial-stars">
+          <i data-lucide="star" width="16" height="16" fill="currentColor"></i>
+          <i data-lucide="star" width="16" height="16" fill="currentColor"></i>
+          <i data-lucide="star" width="16" height="16" fill="currentColor"></i>
+          <i data-lucide="star" width="16" height="16" fill="currentColor"></i>
+          <i data-lucide="star" width="16" height="16" fill="currentColor"></i>
+        </div>
+        <p class="testimonial-text">"Simple, rapide et beau. J'ai essayé plein d'outils de facturation et Invoxi est de loin le plus agréable à utiliser. La gestion des clients est top."</p>
+        <div class="testimonial-author">
+          <div class="testimonial-avatar" style="background: linear-gradient(135deg, #10B981, #34D399);">AB</div>
+          <div>
+            <div class="testimonial-name">Amira Benali</div>
+            <div class="testimonial-role">Consultante marketing</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======== FOOTER ======== -->
+  <footer class="footer">
+    <div class="footer-inner">
+      <div class="footer-logo">
+        <div class="footer-logo-icon"><i data-lucide="file-text" width="16" height="16"></i></div>
+        <span class="footer-logo-text">Invoxi</span>
+      </div>
+      <div class="footer-links">
+        <a href="#features">Fonctionnalités</a>
+        <a href="#pricing">Tarifs</a>
+        <a href="login.html">Connexion</a>
+        <a href="register.html">Inscription</a>
+      </div>
+      <div class="footer-copy">&copy; 2024 Invoxi. Tous droits réservés.</div>
+    </div>
+  </footer>
+
+  <!-- ======== SCRIPTS ======== -->
+  <script>
+    lucide.createIcons();
+
+    // ---- Mobile Nav Toggle ----
+    const mobileToggle = document.getElementById('mobile-nav-toggle');
+    const mobileMenu = document.getElementById('mobile-nav-menu');
+    let menuOpen = false;
+
+    function toggleMobileMenu() {
+      menuOpen = !menuOpen;
+      mobileMenu.classList.toggle('active', menuOpen);
+      // Swap icon
+      const icon = mobileToggle.querySelector('svg, i');
+      if (icon) {
+        mobileToggle.innerHTML = menuOpen
+          ? '<i data-lucide="x" width="24" height="24"></i>'
+          : '<i data-lucide="menu" width="24" height="24"></i>';
+        lucide.createIcons({ nodes: [mobileToggle] });
+      }
+    }
+
+    function closeMobileMenu() {
+      if (!menuOpen) return;
+      menuOpen = false;
+      mobileMenu.classList.remove('active');
+      mobileToggle.innerHTML = '<i data-lucide="menu" width="24" height="24"></i>';
+      lucide.createIcons({ nodes: [mobileToggle] });
+    }
+
+    mobileToggle.addEventListener('click', (e) => { e.stopPropagation(); toggleMobileMenu(); });
+
+    // Close on menu link click
+    mobileMenu.querySelectorAll('a').forEach(link => {
+      link.addEventListener('click', closeMobileMenu);
+    });
+
+    // Close on outside click
+    document.addEventListener('click', (e) => {
+      if (menuOpen && !mobileMenu.contains(e.target) && !mobileToggle.contains(e.target)) {
+        closeMobileMenu();
+      }
+    });
+
+    // Close on Escape
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeMobileMenu(); });
+
+    // Close on resize to desktop
+    window.addEventListener('resize', () => { if (window.innerWidth > 768) closeMobileMenu(); });
+
+    // ---- Scroll Reveal (Intersection Observer) ----
+    const revealElements = document.querySelectorAll('.reveal');
+    const revealObserver = new IntersectionObserver((entries) => {
+      entries.forEach((entry, i) => {
+        if (entry.isIntersecting) {
+          setTimeout(() => entry.target.classList.add('visible'), i * 80);
+          revealObserver.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.15, rootMargin: '0px 0px -40px 0px' });
+
+    revealElements.forEach(el => revealObserver.observe(el));
+
+    // ---- Particles (canvas vanilla) ----
+    const canvas = document.getElementById('particles-canvas');
+    const ctx = canvas.getContext('2d');
+    let particles = [];
+    const PARTICLE_COUNT = 45;
+
+    function resizeCanvas() {
+      canvas.width = canvas.parentElement.offsetWidth;
+      canvas.height = canvas.parentElement.offsetHeight;
+    }
+
+    function createParticle() {
+      return {
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height,
+        size: Math.random() * 2 + 0.5,
+        speedX: (Math.random() - 0.5) * 0.4,
+        speedY: (Math.random() - 0.5) * 0.3,
+        opacity: Math.random() * 0.4 + 0.1,
+        color: Math.random() > 0.5 ? '99, 102, 241' : '6, 182, 212'
+      };
+    }
+
+    function initParticles() {
+      resizeCanvas();
+      particles = [];
+      for (let i = 0; i < PARTICLE_COUNT; i++) {
+        particles.push(createParticle());
+      }
+    }
+
+    function animateParticles() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      particles.forEach(p => {
+        p.x += p.speedX;
+        p.y += p.speedY;
+
+        if (p.x < 0 || p.x > canvas.width) p.speedX *= -1;
+        if (p.y < 0 || p.y > canvas.height) p.speedY *= -1;
+
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(${p.color}, ${p.opacity})`;
+        ctx.fill();
+      });
+
+      // Draw connections
+      for (let i = 0; i < particles.length; i++) {
+        for (let j = i + 1; j < particles.length; j++) {
+          const dx = particles[i].x - particles[j].x;
+          const dy = particles[i].y - particles[j].y;
+          const dist = Math.sqrt(dx * dx + dy * dy);
+          if (dist < 120) {
+            ctx.beginPath();
+            ctx.moveTo(particles[i].x, particles[i].y);
+            ctx.lineTo(particles[j].x, particles[j].y);
+            ctx.strokeStyle = `rgba(99, 102, 241, ${0.06 * (1 - dist / 120)})`;
+            ctx.lineWidth = 0.5;
+            ctx.stroke();
+          }
+        }
+      }
+
+      requestAnimationFrame(animateParticles);
+    }
+
+    initParticles();
+    animateParticles();
+    window.addEventListener('resize', () => { resizeCanvas(); });
+
+    // ---- Pricing tilt effect ----
+    document.querySelectorAll('.pricing-card').forEach(card => {
+      card.addEventListener('mousemove', (e) => {
+        const rect = card.getBoundingClientRect();
+        const x = e.clientX - rect.left;
+        const y = e.clientY - rect.top;
+        const centerX = rect.width / 2;
+        const centerY = rect.height / 2;
+        const rotateX = ((y - centerY) / centerY) * -3;
+        const rotateY = ((x - centerX) / centerX) * 3;
+        card.style.transform = `perspective(800px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) ${card.classList.contains('popular') ? 'scale(1.04)' : ''} translateY(-4px)`;
+      });
+
+      card.addEventListener('mouseleave', () => {
+        card.style.transform = card.classList.contains('popular') ? 'scale(1.04)' : '';
+      });
+    });
+
+    // ---- Smooth scroll ----
+    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+      anchor.addEventListener('click', (e) => {
+        e.preventDefault();
+        const target = document.querySelector(anchor.getAttribute('href'));
+        if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+    });
+  </script>
+</body>
+</html>

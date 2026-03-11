@@ -1,0 +1,668 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard — Invoxi</title>
+  <link rel="stylesheet" href="css/variables.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/responsive.css">
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4/dist/chart.umd.min.js"></script>
+
+  <style>
+    /* ---- Layout ---- */
+    .app-layout { display: flex; min-height: 100vh; }
+
+    /* ---- Sidebar ---- */
+    .sidebar { width: 260px; background: var(--surface); border-right: 1px solid var(--border); padding: var(--space-6) 0; display: flex; flex-direction: column; position: fixed; top: 0; left: 0; bottom: 0; z-index: 10; }
+    .sidebar-logo { display: flex; align-items: center; gap: var(--space-3); padding: 0 var(--space-6); margin-bottom: var(--space-8); }
+    .sidebar-logo-icon { width: 36px; height: 36px; background: var(--gradient-primary); border-radius: var(--radius-sm); display: flex; align-items: center; justify-content: center; }
+    .sidebar-logo-icon svg { color: #fff; }
+    .sidebar-logo-text { font-size: var(--text-xl); font-weight: 800; background: var(--gradient-primary); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+    .sidebar-nav { display: flex; flex-direction: column; gap: var(--space-1); padding: 0 var(--space-3); flex: 1; }
+    .nav-link { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-3) var(--space-4); border-radius: var(--radius-md); color: var(--text-muted); font-size: var(--text-sm); font-weight: 500; transition: all var(--transition-fast); }
+    .nav-link:hover { background: var(--surface-hover); color: var(--text); }
+    .nav-link.active { background: rgba(99, 102, 241, 0.1); color: var(--primary-light); }
+    .nav-link.active svg { color: var(--primary-light); }
+    .nav-section-title { font-size: var(--text-xs); font-weight: 600; color: var(--text-dim); text-transform: uppercase; letter-spacing: 0.05em; padding: var(--space-4) var(--space-4) var(--space-2); }
+    .sidebar-footer { padding: var(--space-4) var(--space-3); border-top: 1px solid var(--border); margin-top: auto; }
+    .sidebar-user { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-2) var(--space-3); }
+    .sidebar-user-email { font-size: var(--text-sm); color: var(--text-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 140px; }
+
+    /* ---- Main Content ---- */
+    .main-content { flex: 1; margin-left: 260px; padding: var(--space-8); animation: fadeIn var(--transition-slow) ease both; }
+    .page-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: var(--space-8); }
+    .page-title { font-size: var(--text-3xl); font-weight: 800; }
+    .page-subtitle { color: var(--text-muted); font-size: var(--text-sm); margin-top: var(--space-1); }
+
+    /* ---- Stats Grid ---- */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: var(--space-5);
+      margin-bottom: var(--space-8);
+    }
+
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: var(--space-5) var(--space-6);
+      transition: all var(--transition-base);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .stat-card::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: var(--radius-lg);
+      opacity: 0;
+      transition: opacity var(--transition-base);
+    }
+
+    .stat-card:hover {
+      border-color: var(--border-light);
+      transform: translateY(-3px);
+      box-shadow: var(--shadow-lg), var(--glow-primary);
+    }
+
+    .stat-card:hover::before { opacity: 1; }
+
+    .stat-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: var(--radius-md);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: var(--space-3);
+    }
+
+    .stat-icon.indigo { background: rgba(99, 102, 241, 0.12); color: var(--primary-light); }
+    .stat-icon.cyan { background: rgba(6, 182, 212, 0.12); color: var(--accent); }
+    .stat-icon.green { background: var(--success-bg); color: var(--success); }
+    .stat-icon.orange { background: var(--warning-bg); color: var(--warning); }
+    .stat-icon.red { background: var(--error-bg); color: var(--error); }
+
+    .stat-value {
+      font-size: var(--text-3xl);
+      font-weight: 800;
+      font-family: var(--font-mono);
+      line-height: 1;
+      margin-bottom: var(--space-1);
+    }
+
+    .stat-label {
+      font-size: var(--text-sm);
+      color: var(--text-muted);
+    }
+
+    /* Skeleton loader */
+    .skeleton {
+      background: linear-gradient(90deg, var(--surface-hover) 25%, var(--border) 50%, var(--surface-hover) 75%);
+      background-size: 200% 100%;
+      animation: shimmer 1.5s ease infinite;
+      border-radius: var(--radius-sm);
+    }
+
+    .skeleton-value {
+      height: 30px;
+      width: 100px;
+      margin-bottom: var(--space-1);
+    }
+
+    .skeleton-label {
+      height: 14px;
+      width: 140px;
+    }
+
+    .skeleton-chart {
+      height: 250px;
+      width: 100%;
+    }
+
+    .skeleton-row {
+      height: 56px;
+      width: 100%;
+      margin-bottom: var(--space-3);
+    }
+
+    @keyframes shimmer {
+      0% { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
+
+    /* ---- Charts Grid ---- */
+    .charts-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: var(--space-6);
+      margin-bottom: var(--space-8);
+    }
+
+    .chart-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: var(--space-6);
+      transition: all var(--transition-base);
+    }
+
+    .chart-card:hover {
+      border-color: var(--border-light);
+      box-shadow: var(--shadow-md);
+    }
+
+    .chart-title {
+      font-size: var(--text-base);
+      font-weight: 700;
+      margin-bottom: var(--space-5);
+    }
+
+    .chart-wrapper {
+      position: relative;
+      height: 250px;
+    }
+
+    /* ---- Section Header ---- */
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: var(--space-5);
+    }
+
+    .section-title {
+      font-size: var(--text-xl);
+      font-weight: 700;
+    }
+
+    /* ---- Recent invoices ---- */
+    .recent-row {
+      display: grid;
+      grid-template-columns: 130px 1fr 110px 110px;
+      align-items: center;
+      gap: var(--space-4);
+      padding: var(--space-4) var(--space-5);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      margin-bottom: var(--space-3);
+      transition: all var(--transition-fast);
+      text-decoration: none;
+      color: inherit;
+    }
+
+    .recent-row:hover {
+      border-color: var(--border-light);
+      background: var(--surface-hover);
+      transform: translateX(4px);
+    }
+
+    .recent-number {
+      font-family: var(--font-mono);
+      font-weight: 600;
+      font-size: var(--text-sm);
+      color: var(--primary-light);
+    }
+
+    .recent-client {
+      font-size: var(--text-sm);
+      font-weight: 500;
+    }
+
+    .recent-client-company {
+      font-size: var(--text-xs);
+      color: var(--text-muted);
+    }
+
+    .recent-total {
+      font-family: var(--font-mono);
+      font-weight: 700;
+      font-size: var(--text-sm);
+      text-align: right;
+    }
+
+    /* Status badges */
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 10px;
+      font-size: var(--text-xs);
+      font-weight: 600;
+      border-radius: var(--radius-full);
+    }
+
+    .status-badge::before {
+      content: '';
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+
+    .status-badge.draft { background: var(--surface-hover); color: var(--text-muted); }
+    .status-badge.sent { background: var(--info-bg); color: var(--info); }
+    .status-badge.paid { background: var(--success-bg); color: var(--success); }
+    .status-badge.overdue { background: var(--error-bg); color: var(--error); }
+
+    /* ---- Empty State ---- */
+    .dashboard-empty {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: var(--space-16) var(--space-8);
+      text-align: center;
+      background: var(--surface);
+      border: 1px dashed var(--border);
+      border-radius: var(--radius-lg);
+    }
+
+    .dashboard-empty svg { color: var(--text-dim); margin-bottom: var(--space-4); }
+    .dashboard-empty h3 { font-size: var(--text-lg); margin-bottom: var(--space-2); }
+    .dashboard-empty p { font-size: var(--text-sm); color: var(--text-muted); margin-bottom: var(--space-6); max-width: 360px; }
+
+    /* ---- Responsive ---- */
+    @media (max-width: 1024px) {
+      .charts-grid { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 768px) {
+      .main-content { margin-left: 0; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Mobile Header -->
+  <div class="mobile-header">
+    <div class="mobile-header-logo">
+      <div class="mobile-header-logo-icon"><i data-lucide="file-text" width="16" height="16"></i></div>
+      <span class="mobile-header-logo-text">Invoxi</span>
+    </div>
+    <button class="hamburger-btn" id="hamburger-btn" aria-label="Menu">
+      <i data-lucide="menu" width="24" height="24"></i>
+    </button>
+  </div>
+  <div class="sidebar-overlay" id="sidebar-overlay"></div>
+
+  <div class="app-layout">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="sidebar-logo">
+        <div class="sidebar-logo-icon"><i data-lucide="file-text" width="20" height="20"></i></div>
+        <span class="sidebar-logo-text">Invoxi</span>
+      </div>
+      <nav class="sidebar-nav">
+        <span class="nav-section-title">Menu</span>
+        <a href="dashboard.html" class="nav-link active"><i data-lucide="layout-dashboard" width="18" height="18"></i> Dashboard</a>
+        <a href="invoices.html" class="nav-link"><i data-lucide="file-text" width="18" height="18"></i> Factures</a>
+        <a href="clients.html" class="nav-link"><i data-lucide="users" width="18" height="18"></i> Clients</a>
+        <span class="nav-section-title">Paramètres</span>
+        <a href="settings.html" class="nav-link"><i data-lucide="settings" width="18" height="18"></i> Mon profil</a>
+      </nav>
+      <div class="sidebar-footer">
+        <div class="sidebar-user">
+          <div class="avatar avatar-sm" id="user-avatar">?</div>
+          <span class="sidebar-user-email" id="user-email">Chargement...</span>
+        </div>
+        <button class="nav-link" id="btn-logout" style="width:100%; margin-top: var(--space-2); color: var(--error);">
+          <i data-lucide="log-out" width="18" height="18"></i> Déconnexion
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main -->
+    <main class="main-content">
+      <div class="page-header">
+        <div>
+          <h1 class="page-title">Dashboard</h1>
+          <p class="page-subtitle" id="greeting">Bienvenue sur Invoxi. Voici un aperçu de votre activité.</p>
+        </div>
+        <a href="invoice-new.html" class="btn btn-primary">
+          <i data-lucide="plus" width="18" height="18"></i>
+          Nouvelle facture
+        </a>
+      </div>
+
+      <!-- Stats (skeleton by default) -->
+      <div class="stats-grid" id="stats-grid">
+        <div class="stat-card" style="animation-delay: 0ms">
+          <div class="stat-icon indigo"><i data-lucide="euro" width="22" height="22"></i></div>
+          <div class="skeleton skeleton-value" id="skel-1"></div>
+          <div class="stat-value" id="stat-revenue-month" style="display:none">0 €</div>
+          <div class="stat-label">CA du mois</div>
+        </div>
+        <div class="stat-card" style="animation-delay: 100ms">
+          <div class="stat-icon cyan"><i data-lucide="trending-up" width="22" height="22"></i></div>
+          <div class="skeleton skeleton-value" id="skel-2"></div>
+          <div class="stat-value" id="stat-revenue-total" style="display:none">0 €</div>
+          <div class="stat-label">CA total</div>
+        </div>
+        <div class="stat-card" style="animation-delay: 200ms">
+          <div class="stat-icon orange"><i data-lucide="clock" width="22" height="22"></i></div>
+          <div class="skeleton skeleton-value" id="skel-3"></div>
+          <div class="stat-value" id="stat-pending" style="display:none">0</div>
+          <div class="stat-label">En attente</div>
+        </div>
+        <div class="stat-card" style="animation-delay: 300ms">
+          <div class="stat-icon red"><i data-lucide="alert-circle" width="22" height="22"></i></div>
+          <div class="skeleton skeleton-value" id="skel-4"></div>
+          <div class="stat-value" id="stat-overdue" style="display:none">0 €</div>
+          <div class="stat-label">Impayés</div>
+        </div>
+        <div class="stat-card" style="animation-delay: 400ms">
+          <div class="stat-icon green"><i data-lucide="users" width="22" height="22"></i></div>
+          <div class="skeleton skeleton-value" id="skel-5"></div>
+          <div class="stat-value" id="stat-clients" style="display:none">0</div>
+          <div class="stat-label">Clients actifs</div>
+        </div>
+      </div>
+
+      <!-- Charts -->
+      <div class="charts-grid">
+        <div class="chart-card fade-in-up">
+          <div class="chart-title">Répartition par statut</div>
+          <div class="chart-wrapper" id="donut-wrapper">
+            <div class="skeleton skeleton-chart" id="skel-donut"></div>
+            <canvas id="chart-donut" style="display:none"></canvas>
+          </div>
+        </div>
+        <div class="chart-card fade-in-up">
+          <div class="chart-title">CA des 6 derniers mois</div>
+          <div class="chart-wrapper" id="bar-wrapper">
+            <div class="skeleton skeleton-chart" id="skel-bar"></div>
+            <canvas id="chart-bar" style="display:none"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- Recent invoices -->
+      <div class="section-header">
+        <h2 class="section-title">Dernières factures</h2>
+        <a href="invoices.html" class="btn btn-ghost btn-sm">
+          Voir tout <i data-lucide="arrow-right" width="16" height="16"></i>
+        </a>
+      </div>
+
+      <div id="recent-invoices">
+        <div class="skeleton skeleton-row"></div>
+        <div class="skeleton skeleton-row"></div>
+        <div class="skeleton skeleton-row"></div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Scripts -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+  <script src="js/supabase.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/dashboard.js"></script>
+
+  <script>
+    lucide.createIcons();
+
+    const statusLabels = { draft: 'Brouillon', sent: 'Envoyée', paid: 'Payée', overdue: 'En retard' };
+
+    // ---- Auth ----
+    (async () => {
+      const session = await Auth.requireAuth();
+      if (!session) return;
+
+      const email = session.user.email;
+      document.getElementById('user-email').textContent = email;
+      document.getElementById('user-avatar').textContent = email.charAt(0).toUpperCase();
+
+      // Greeting based on time
+      const hour = new Date().getHours();
+      const greet = hour < 12 ? 'Bonjour' : hour < 18 ? 'Bon après-midi' : 'Bonsoir';
+      document.getElementById('greeting').textContent = `${greet} ! Voici un aperçu de votre activité.`;
+
+      await loadDashboard();
+    })();
+
+    document.getElementById('btn-logout').addEventListener('click', () => Auth.signOut());
+
+    // ---- Load dashboard data ----
+    async function loadDashboard() {
+      try {
+        const [stats, recent] = await Promise.all([
+          Dashboard.getStats(),
+          Dashboard.getRecentInvoices(5)
+        ]);
+
+        renderStats(stats);
+        renderCharts(stats);
+        renderRecent(recent);
+      } catch (err) {
+        console.error('Dashboard error:', err);
+        document.getElementById('recent-invoices').innerHTML =
+          `<div class="alert alert-error">Erreur : ${err.message}</div>`;
+      }
+    }
+
+    // ---- Animated counter ----
+    function animateCounter(el, target, suffix = '', duration = 1200) {
+      const start = 0;
+      const startTime = performance.now();
+      const isDecimal = String(target).includes('.') || suffix.includes('€');
+
+      function update(currentTime) {
+        const elapsed = currentTime - startTime;
+        const progress = Math.min(elapsed / duration, 1);
+        // ease-out cubic
+        const eased = 1 - Math.pow(1 - progress, 3);
+        const current = start + (target - start) * eased;
+
+        if (isDecimal || suffix.includes('€')) {
+          el.textContent = Number(current).toLocaleString('fr-FR', {
+            minimumFractionDigits: 0,
+            maximumFractionDigits: 0
+          }) + suffix;
+        } else {
+          el.textContent = Math.round(current) + suffix;
+        }
+
+        if (progress < 1) requestAnimationFrame(update);
+      }
+
+      requestAnimationFrame(update);
+    }
+
+    // ---- Render stats ----
+    function renderStats(stats) {
+      // Hide skeletons, show values
+      for (let i = 1; i <= 5; i++) {
+        const skel = document.getElementById(`skel-${i}`);
+        if (skel) skel.style.display = 'none';
+      }
+
+      const elRevMonth = document.getElementById('stat-revenue-month');
+      const elRevTotal = document.getElementById('stat-revenue-total');
+      const elPending = document.getElementById('stat-pending');
+      const elOverdue = document.getElementById('stat-overdue');
+      const elClients = document.getElementById('stat-clients');
+
+      [elRevMonth, elRevTotal, elPending, elOverdue, elClients].forEach(el => {
+        if (el) el.style.display = 'block';
+      });
+
+      // Animate counters with staggered delays
+      setTimeout(() => animateCounter(elRevMonth, stats.revenueMonth, ' €'), 0);
+      setTimeout(() => animateCounter(elRevTotal, stats.revenueTotal, ' €'), 100);
+      setTimeout(() => animateCounter(elPending, stats.pendingCount, ''), 200);
+      setTimeout(() => animateCounter(elOverdue, stats.overdueAmount, ' €'), 300);
+      setTimeout(() => animateCounter(elClients, stats.activeClients, ''), 400);
+
+      // Add fade-in-up to cards
+      document.querySelectorAll('.stat-card').forEach((card, i) => {
+        card.style.opacity = '0';
+        card.style.transform = 'translateY(16px)';
+        setTimeout(() => {
+          card.style.transition = 'all 0.5s cubic-bezier(0.16, 1, 0.3, 1)';
+          card.style.opacity = '1';
+          card.style.transform = 'translateY(0)';
+        }, i * 100);
+      });
+    }
+
+    // ---- Render charts ----
+    function renderCharts(stats) {
+      // Hide skeletons
+      document.getElementById('skel-donut').style.display = 'none';
+      document.getElementById('skel-bar').style.display = 'none';
+
+      const donutCanvas = document.getElementById('chart-donut');
+      const barCanvas = document.getElementById('chart-bar');
+      donutCanvas.style.display = 'block';
+      barCanvas.style.display = 'block';
+
+      // Global Chart.js defaults
+      Chart.defaults.color = '#8B8B9E';
+      Chart.defaults.font.family = "'Inter', sans-serif";
+
+      // ---- Donut Chart ----
+      const sc = stats.statusCounts;
+      new Chart(donutCanvas, {
+        type: 'doughnut',
+        data: {
+          labels: ['Brouillons', 'Envoyées', 'Payées', 'En retard'],
+          datasets: [{
+            data: [sc.draft, sc.sent, sc.paid, sc.overdue],
+            backgroundColor: ['#5A5A6E', '#3B82F6', '#10B981', '#EF4444'],
+            borderColor: '#1A1A24',
+            borderWidth: 3,
+            hoverOffset: 6
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          cutout: '68%',
+          plugins: {
+            legend: {
+              position: 'bottom',
+              labels: {
+                padding: 16,
+                usePointStyle: true,
+                pointStyleWidth: 10,
+                font: { size: 12 }
+              }
+            }
+          },
+          animation: {
+            animateRotate: true,
+            duration: 1200,
+            easing: 'easeOutQuart'
+          }
+        }
+      });
+
+      // ---- Bar Chart ----
+      const barLabels = stats.monthlyRevenue.map(m => m.label);
+      const barData = stats.monthlyRevenue.map(m => m.total);
+
+      new Chart(barCanvas, {
+        type: 'bar',
+        data: {
+          labels: barLabels,
+          datasets: [{
+            label: 'CA (€)',
+            data: barData,
+            backgroundColor: barData.map((_, i) => {
+              const pct = i / (barData.length - 1 || 1);
+              return `rgba(${Math.round(99 + (6 - 99) * pct)}, ${Math.round(102 + (182 - 102) * pct)}, ${Math.round(241 + (212 - 241) * pct)}, 0.8)`;
+            }),
+            borderRadius: 6,
+            borderSkipped: false,
+            barThickness: 36
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: {
+            x: {
+              grid: { display: false },
+              border: { display: false },
+              ticks: { font: { size: 11 } }
+            },
+            y: {
+              grid: { color: 'rgba(46, 46, 62, 0.5)' },
+              border: { display: false },
+              ticks: {
+                font: { size: 11 },
+                callback: v => v.toLocaleString('fr-FR') + ' €'
+              }
+            }
+          },
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              callbacks: {
+                label: ctx => ctx.parsed.y.toLocaleString('fr-FR') + ' €'
+              }
+            }
+          },
+          animation: {
+            duration: 1000,
+            easing: 'easeOutQuart'
+          }
+        }
+      });
+    }
+
+    // ---- Render recent invoices ----
+    function renderRecent(invoices) {
+      const container = document.getElementById('recent-invoices');
+
+      if (!invoices.length) {
+        container.innerHTML = `
+          <div class="dashboard-empty fade-in-up">
+            <i data-lucide="inbox" width="48" height="48"></i>
+            <h3>Aucune facture pour le moment</h3>
+            <p>Créez votre première facture et commencez à suivre votre activité.</p>
+            <a href="invoice-new.html" class="btn btn-primary">
+              <i data-lucide="plus" width="18" height="18"></i> Créer ma première facture
+            </a>
+          </div>`;
+        lucide.createIcons();
+        return;
+      }
+
+      container.innerHTML = invoices.map((inv, i) => {
+        const clientName = inv.clients?.name || 'Client';
+        const clientCompany = inv.clients?.company_name || '';
+        const date = inv.issue_date ? new Date(inv.issue_date).toLocaleDateString('fr-FR') : '—';
+        const total = (inv.total || 0).toLocaleString('fr-FR', { minimumFractionDigits: 2 }) + ' €';
+        const label = statusLabels[inv.status] || inv.status;
+
+        return `
+          <a href="invoice-detail.html?id=${inv.id}" class="recent-row fade-in-up" style="animation-delay: ${i * 80}ms">
+            <span class="recent-number">${esc(inv.invoice_number)}</span>
+            <div>
+              <div class="recent-client">${esc(clientName)}</div>
+              ${clientCompany ? `<div class="recent-client-company">${esc(clientCompany)}</div>` : ''}
+            </div>
+            <span class="status-badge ${inv.status}">${label}</span>
+            <span class="recent-total">${total}</span>
+          </a>`;
+      }).join('');
+      lucide.createIcons();
+    }
+
+    function esc(str) {
+      if (!str) return '';
+      const d = document.createElement('div');
+      d.textContent = str;
+      return d.innerHTML;
+    }
+  </script>
+  <script src="js/mobile-nav.js"></script>
+</body>
+</html>
